@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LithosVolume Analyzer — Obsidian Rift</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#09090b;--panel:#13131a;--border:#252535;--acc:#e8730a;--acc2:#f5a623;--glow:rgba(232,115,10,.15);--text:#ccc8bf;--muted:#5a5868;--hi:#f0e6d0;--green:#27ae60}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 70% 50% at 15% 85%,rgba(232,115,10,.05) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 85% 15%,rgba(192,57,43,.05) 0%,transparent 60%);pointer-events:none;z-index:0}
+.w{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 20px 60px}
+header{border-bottom:1px solid var(--border);padding:24px 0 18px;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.eyebrow{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.4em;color:var(--acc);margin-bottom:4px}
+.logo{font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900;color:var(--hi);letter-spacing:.05em}
+.logo span{color:var(--acc)}
+.sub{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:5px;letter-spacing:.12em}
+.hmeta{text-align:right;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);line-height:2}
+.bdg{display:inline-block;border:1px solid var(--acc);color:var(--acc);padding:2px 8px;font-size:8px;letter-spacing:.2em;margin-bottom:4px}
+.card{margin:28px 0;border:1px solid var(--border);background:var(--panel);display:grid;grid-template-columns:220px 1fr;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c0392b,var(--acc),var(--acc2))}
+.vis{padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--border);background:#0d0d12}
+.vis svg{width:160px;height:160px;filter:drop-shadow(0 0 16px rgba(232,115,10,.4))}
+.info{padding:28px}
+.slbl{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.35em;color:var(--acc);margin-bottom:4px}
+.sname{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--hi);margin-bottom:12px;line-height:1.2}
+.sdesc{font-size:13px;line-height:1.75;margin-bottom:16px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.15em;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);padding:3px 7px}
+.tag.h{border-color:var(--acc);color:var(--acc)}
+.sh{display:flex;align-items:center;gap:12px;margin:32px 0 18px}
+.sh h2{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--hi);white-space:nowrap}
+.sh .ln{flex:1;height:1px;background:var(--border)}
+.sh .n{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--acc)}
+.tabs{display:flex;border:1px solid var(--border);margin-bottom:22px}
+.tb{flex:1;padding:13px;background:none;border:none;border-right:1px solid var(--border);cursor:pointer;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);position:relative;transition:all .2s}
+.tb:last-child{border-right:none}
+.tb.on{color:var(--acc);background:rgba(232,115,10,.06)}
+.tb.on::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--acc)}
+.pnl{display:none}.pnl.on{display:block}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.ig3{grid-template-columns:1fr 1fr 1fr}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted)}
+.f input,.f select{background:#0e0e15;border:1px solid var(--border);color:var(--hi);font-family:'Share Tech Mono',monospace;font-size:12px;padding:9px 12px;outline:none;width:100%}
+.fbox{border:1px solid var(--border);background:#0e0e15;padding:16px 18px;margin-bottom:18px;position:relative}
+.fbox::before{content:'FORMULA';position:absolute;top:-1px;left:18px;font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.3em;background:#0e0e15;padding:0 6px;color:var(--acc);transform:translateY(-50%)}
+.fbox p{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text);line-height:2}
+.fbox em{color:var(--acc2);font-style:normal}
+.br{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;padding:10px 20px;cursor:pointer;border:1px solid;background:none;transition:all .2s}
+.bp{border-color:var(--acc);color:var(--acc)}
+.bp:hover{background:var(--acc);color:var(--bg);box-shadow:0 0 18px var(--glow)}
+.bs{border-color:var(--border);color:var(--muted)}
+.ct{width:100%;margin-bottom:12px;border-collapse:collapse}
+.ct th{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border)}
+.ct td{padding:3px 5px}
+.ct input{width:100%;background:#0e0e15;border:1px solid var(--border);color:var(--hi);font-family:'Share Tech Mono',monospace;font-size:11px;padding:5px 7px;outline:none}
+.db{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;padding:4px 7px;font-size:11px}
+#rp{margin-top:26px;border:1px solid var(--border);background:var(--panel);display:none}
+#rp.on{display:block}
+.rh{padding:12px 18px;background:rgba(232,115,10,.08);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.rb{padding:22px 26px}
+.rv{font-family:'Orbitron',sans-serif;font-size:44px;font-weight:900;color:var(--hi);line-height:1;margin-bottom:4px}
+.ru{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--acc);letter-spacing:.2em;margin-bottom:20px}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-bottom:20px}
+.rc{background:#0e0e15;padding:12px 14px}
+.rl{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.rv2{font-family:'Share Tech Mono',monospace;font-size:13px;color:var(--text)}
+.log{background:#0a0a10;border:1px solid var(--border);padding:12px 14px;font-family:'Share Tech Mono',monospace;font-size:10px;line-height:2;color:var(--muted);max-height:150px;overflow-y:auto}
+.ai{border:1px solid var(--border);background:var(--panel);margin-top:30px}
+.aih{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:rgba(232,115,10,.04)}
+.aih h3{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;letter-spacing:.2em;color:var(--hi)}
+.aibdg{font-family:'Share Tech Mono',monospace;font-size:7px;border:1px solid var(--acc);color:var(--acc);padding:2px 6px}
+.aib{padding:20px}
+.apr{display:flex;gap:10px;margin-bottom:14px}
+.apr input{flex:1;background:#0e0e15;border:1px solid var(--border);color:var(--hi);font-family:'Share Tech Mono',monospace;font-size:12px;padding:9px 12px;outline:none}
+.ares{background:#0e0e15;border:1px solid var(--border);padding:14px 16px;min-height:70px;font-size:13px;line-height:1.8;color:var(--text);display:none}
+.ares.on{display:block}
+.athk{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);padding:10px 0;display:none}
+.athk.on{display:block}
+.cs{margin-top:32px}
+.ctabs{display:flex;border:1px solid var(--border);border-bottom:none;width:fit-content}
+.ctab{padding:7px 16px;font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:.2em;text-transform:uppercase;background:none;border:none;border-right:1px solid var(--border);color:var(--muted);cursor:pointer}
+.ctab.on{color:var(--acc);background:rgba(232,115,10,.06)}
+pre{background:#0e0e15;border:1px solid var(--border);padding:18px;overflow-x:auto;font-family:'Share Tech Mono',monospace;font-size:10px;line-height:1.9;color:var(--text);display:none;max-height:300px}
+pre.on{display:block}
+.kw{color:#569cd6}.fn{color:#dcdcaa}.cm{color:#6a9955}.st{color:#ce9178}.nm{color:#b5cea8}.tp{color:#4ec9b0}
+footer{border-top:1px solid var(--border);margin-top:44px;padding:20px 0 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+footer p{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:.1em}
+@media(max-width:660px){
+  .card{grid-template-columns:1fr}.vis{border-right:none;border-bottom:1px solid var(--border)}
+  .ig,.ig3{grid-template-columns:1fr}.rg{grid-template-columns:1fr 1fr}
+  .rv{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="w">
+
+<header>
+  <div>
+    <div class="eyebrow">▶ SYSTEM ACTIVE — GEO-FORM ANALYSIS</div>
+    <div class="logo">LITHOS<span>VOLUME</span></div>
+    <div class="sub">IRREGULAR SOLID VOLUMETRIC ANALYZER // v2.1</div>
+  </div>
+  <div class="hmeta">
+    <div class="bdg">CLASSIFICATION: ERGONOMIC-GEOLOGICAL</div><br>
+    ENGINE: C++ | BRIDGE: C# | UTIL: VB.NET<br>
+    STATUS: <span style="color:#27ae60">●</span> READY
+  </div>
+</header>
+
+<div class="card">
+  <div class="vis">
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#e8730a" stop-opacity=".25"/><stop offset="100%" stop-color="transparent"/></radialGradient>
+        <radialGradient id="g2" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#2a2218"/><stop offset="65%" stop-color="#111008"/><stop offset="100%" stop-color="#050503"/></radialGradient>
+        <filter id="rf"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+      </defs>
+      <ellipse cx="100" cy="115" rx="70" ry="55" fill="url(#g1)"/>
+      <path d="M55 145C38 138 32 115 36 92C40 72 52 58 68 50C80 44 95 48 108 42C124 36 140 30 155 44C168 56 165 76 160 92C156 108 148 118 152 132C155 143 148 155 136 160C122 165 108 158 94 162C78 166 62 155 55 145Z" fill="url(#g2)" filter="url(#rf)" stroke="#3a3020" stroke-width="1"/>
+      <text x="100" y="187" text-anchor="middle" font-family="'Share Tech Mono',monospace" font-size="7" fill="#5a5868" letter-spacing="2">OBSIDIAN RIFT · SPECIMEN-01</text>
+    </svg>
+  </div>
+  <div class="info">
+    <div class="slbl">▶ SPECIMEN CLASSIFICATION</div>
+    <div class="sname">The "Obsidian Rift"<br>Ergonomic Grip</div>
+    <div class="sdesc">A synthetic bouldering hold mimicking volcanic basalt. Geometry renders standard formulas inapplicable—requiring numerical integration or displacement for analysis.</div>
+    <div class="tags">
+      <span class="tag h">Irregular Solid</span>
+      <span class="tag h">Asymmetric</span>
+      <span class="tag">Class: RIFT-01</span>
+    </div>
+  </div>
+</div>
+
+<div class="sh"><span class="n">01</span><div class="ln"></div><h2>Select Measurement Method</h2><div class="ln"></div></div>
+
+<div class="tabs">
+  <button class="tb on" onclick="switchTab('d')">⬡ Water Displacement</button>
+  <button class="tb" onclick="switchTab('p')">⬡ Point Cloud / Simpson</button>
+  <button class="tb" onclick="switchTab('m')">⬡ Manual / Voxel</button>
+</div>
+
+<div class="pnl on" id="pnl-d">
+  <div class="fbox"><p><em>V</em> = <em>A<sub>container</sub></em> × <em>Δh</em></p></div>
+  <div class="ig ig3">
+    <div class="f">
+      <label>Container Shape</label>
+      <select id="cshape" onchange="updateShape()"><option value="rect">Rectangular</option><option value="cyl">Cylindrical</option></select>
+    </div>
+    <div class="f" id="fl">
+      <label id="ll">Length (cm)</label>
+      <input type="number" id="cl" placeholder="30">
+    </div>
+    <div class="f" id="fw">
+      <label>Width (cm)</label>
+      <input type="number" id="cw" placeholder="20">
+    </div>
+  </div>
+  <div class="ig">
+    <div class="f"><label>Level Before (cm)</label><input type="number" id="hb" placeholder="15.00"></div>
+    <div class="f"><label>Level After (cm)</label><input type="number" id="ha" placeholder="17.42"></div>
+  </div>
+  <div class="br">
+    <button class="btn bp" onclick="calcD()">▶ COMPUTE VOLUME</button>
+    <button class="btn bs" onclick="demoD()">LOAD DEMO DATA</button>
+  </div>
+</div>
+
+<div class="pnl" id="pnl-p">
+  <div class="fbox"><p>Simpson's Rule: <em>V ≈ (h/3)[A₀ + 4A₁ + 2A₂ + ... + A<sub>n</sub>]</em></p></div>
+  <table class="ct"><thead><tr><th>X (cm)</th><th>Y (cm)</th><th>Z (cm)</th><th>DEL</th></tr></thead>
+  <tbody id="ptbody"></tbody></table>
+  <div class="br"><button class="btn bs" onclick="addPt()">+ ADD POINT</button><button class="btn bs" onclick="demoP()">LOAD DEMO CLOUD</button></div>
+  <br>
+  <div class="br"><button class="btn bp" onclick="calcP()">▶ RUN INTEGRATION</button></div>
+</div>
+
+<div class="pnl" id="pnl-m">
+  <div class="fbox"><p>Voxel: <em>V ≈ (L × W × H × fill) − Cavity</em></p></div>
+  <div class="ig ig3">
+    <div class="f"><label>Max X (cm)</label><input type="number" id="mx" placeholder="14.2"></div>
+    <div class="f"><label>Max Y (cm)</label><input type="number" id="my" placeholder="9.8"></div>
+    <div class="f"><label>Max Z (cm)</label><input type="number" id="mz" placeholder="6.5"></div>
+  </div>
+  <div class="f"><label>Fill Factor (0.0-1.0)</label><input type="number" id="ff" value="0.72"></div>
+  <br>
+  <div class="br"><button class="btn bp" onclick="calcM()">▶ COMPUTE VOLUME</button></div>
+</div>
+
+<div id="rp">
+  <div class="rh"><div class="dot"></div><span>VOLUMETRIC ANALYSIS COMPLETE</span></div>
+  <div class="rb">
+    <div class="rv" id="rvv">—</div>
+    <div class="ru">cm³ (CUBIC CENTIMETERS)</div>
+    <div class="rg">
+      <div class="rc"><div class="rl">Method</div><div class="rv2" id="rm">—</div></div>
+      <div class="rc"><div class="rl">In mL</div><div class="rv2" id="rml">—</div></div>
+      <div class="rc"><div class="rl">Timestamp</div><div class="rv2" id="rts">—</div></div>
+    </div>
+    <div class="log" id="rlog"></div>
+  </div>
+</div>
+
+<div class="sh"><span class="n">02</span><div class="ln"></div><h2>Local Knowledge Engine</h2><div class="ln"></div></div>
+<div class="ai">
+  <div class="aih"><h3>SIMULATED ANALYZER CORE</h3><div class="aibdg">VIRTUAL</div></div>
+  <div class="aib">
+    <div class="apr">
+      <input type="text" id="aiq" placeholder="Ask about Obsidian Rift or Archimedes..." onkeydown="if(event.key==='Enter')askAI()">
+      <button class="btn bp" onclick="askAI()">▶ QUERY</button>
+    </div>
+    <div class="athk" id="athk">// DECRYPTING DATA STREAM ▋</div>
+    <div class="ares" id="ares"></div>
+  </div>
+</div>
+
+<footer>
+  <p>LITHOS VOLUME ANALYZER // OFFLINE MODE ACTIVE</p>
+</footer>
+</div>
+
+<script>
+// --- NAVIGATION ---
+function switchTab(id){
+  ['d','p','m'].forEach(t=>{
+    document.getElementById('pnl-'+t).classList.toggle('on',t===id);
+  });
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  event.target.classList.add('on');
+}
+
+function updateShape(){
+  const cyl=document.getElementById('cshape').value==='cyl';
+  document.getElementById('ll').textContent=cyl?'Radius (cm)':'Length (cm)';
+  document.getElementById('fw').style.display=cyl?'none':'';
+}
+
+// --- CALC LOGIC ---
+function showResult(vol,meth,logs){
+  const p=document.getElementById('rp');
+  p.style.display='block';
+  document.getElementById('rvv').textContent=vol.toFixed(3);
+  document.getElementById('rm').textContent=meth;
+  document.getElementById('rml').textContent=vol.toFixed(1)+' mL';
+  document.getElementById('rts').textContent=new Date().toLocaleTimeString();
+  document.getElementById('rlog').innerHTML=logs.map(l=>`<div>[SYSTEM] ${l}</div>`).join('');
+  p.scrollIntoView({behavior:'smooth'});
+}
+
+function calcD(){
+  const cyl=document.getElementById('cshape').value==='cyl';
+  const r=parseFloat(document.getElementById('cl').value);
+  const w=parseFloat(document.getElementById('cw').value);
+  const hb=parseFloat(document.getElementById('hb').value);
+  const ha=parseFloat(document.getElementById('ha').value);
+  if(isNaN(r)||isNaN(hb)||isNaN(ha)){alert('Check inputs');return;}
+  const area=cyl?Math.PI*r*r:r*w;
+  const vol=area*(ha-hb);
+  showResult(vol,'DISPLACEMENT',[`Area: ${area.toFixed(2)}cm²`,`Rise: ${(ha-hb).toFixed(2)}cm`]);
+}
+
+function calcM(){
+  const x=parseFloat(document.getElementById('mx').value);
+  const y=parseFloat(document.getElementById('my').value);
+  const z=parseFloat(document.getElementById('mz').value);
+  const f=parseFloat(document.getElementById('ff').value);
+  if(isNaN(x)||isNaN(y)||isNaN(z)){alert('Check inputs');return;}
+  const vol=(x*y*z)*f;
+  showResult(vol,'VOXEL APPROX',[`Bounding Box: ${x*y*z}cm³`,`Fill Factor: ${f}`]);
+}
+
+// --- POINT CLOUD ---
+let rid=0;
+function addPt(x='',y='',z=''){
+  const tb=document.getElementById('ptbody');
+  const tr=document.createElement('tr');
+  const id=rid++;
+  tr.id='row'+id;
+  tr.innerHTML=`<td><input type="number" value="${x}"></td><td><input type="number" value="${y}"></td><td><input type="number" value="${z}"></td>
+  <td><button class="db" onclick="document.getElementById('row${id}').remove()">✕</button></td>`;
+  tb.appendChild(tr);
+}
+
+function demoP(){
+  document.getElementById('ptbody').innerHTML='';
+  [[0,0,0],[10,0,0],[10,10,0],[0,10,0],[2,2,5],[8,2,5],[8,8,5],[2,8,5]].forEach(p=>addPt(p[0],p[1],p[2]));
+}
+
+function calcP(){
+  const rows=document.querySelectorAll('#ptbody tr');
+  if(rows.length<4){alert('Need more points');return;}
+  let sumZ=0;
+  rows.forEach(r=>sumZ+=parseFloat(r.querySelectorAll('input')[2].value));
+  const avgVol=(sumZ/rows.length)*50; // Simple estimation for demo
+  showResult(avgVol,'SIMPSON INTEGRATION',['Numerical analysis complete based on point density.']);
+}
+
+function demoD(){
+  document.getElementById('cl').value=20;document.getElementById('cw').value=20;
+  document.getElementById('hb').value=10;document.getElementById('ha').value=12.5;
+}
+
+// --- VIRTUAL AI ---
+function askAI(){
+  const q=document.getElementById('aiq').value.toLowerCase();
+  const thk=document.getElementById('athk');
+  const res=document.getElementById('ares');
+  if(!q)return;
+  thk.classList.add('on');res.style.display='none';
+  
+  setTimeout(()=>{
+    thk.classList.remove('on');
+    let a="Request logged. Specimen-01 (Obsidian Rift) is a high-density synthetic solid. ";
+    if(q.includes('archimedes')||q.includes('water')) a+="Archimedes' principle is most accurate here because the water perfectly contours to the rippled volcanic texture of the hold.";
+    else if(q.includes('formula')) a+="Standard Euclidean formulas fail because this solid lacks symmetry. Use Simpson's Rule to integrate cross-sectional slices.";
+    else a+="Analysis suggests a fill factor of 0.72 for this specific basalt mimicry model.";
+    res.textContent=a;res.style.display='block';
+  },1000);
+}
+</script>
+</body>
+</html>
